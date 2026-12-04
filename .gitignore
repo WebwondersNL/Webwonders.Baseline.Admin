@@ -80,3 +80,5 @@ _ReSharper*/
 /testsite/App_Data/
 # Ignore environment-specific overrides but keep the base configs
 /testsite/appsettings.Production.json
+# Test site media uploads
+/testsite/wwwroot/media/

@@ -55,7 +55,17 @@ IAdminSettingsService.Invalidate<SeoGeneralSettings>();   // or Invalidate(alias
 Namespaces: attributes in `Webwonders.Baseline.Admin.Attributes`, the builder extensions in
 `Webwonders.Baseline.Admin.Configuration`, `IAdminSettings<T>` / `IAdminSettingsService` in
 `Webwonders.Baseline.Admin.Services`, the store interfaces in `Webwonders.Baseline.Admin.Stores`.
-The objects returned by `Get` are shared cached instances: treat them as read-only.
+
+**Copy-on-read.** `IAdminSettings<T>.Value` and every `Get`/`GetAsync` return a new deep copy of the
+current settings, never a cached or shared instance. Changing a returned object (including adding to a
+list such as `BlockedPaths`) is not saved and is not seen by any other caller or request. To store a
+change, save it: `var s = settings.Value; s.SiteName = "x"; await service.SaveAsync(s);`.
+A read costs one deserialisation of the cached JSON (a few microseconds for a ~10-property class, plus
+allocations), so read `.Value` once per operation, not in a tight loop.
+Only `[AdminSetting]` properties are copied: properties without the attribute always have their class
+defaults (property initialisers / constructor) on a returned object, because they are never stored.
+`SaveAsync<T>` uses the registration of `T`, so an instance of a subclass saves as the registered class
+(only the registered class's `[AdminSetting]` properties are stored).
 
 Registration problems (duplicate alias, unsupported property type, a Guid without a picker editor,
 invalid `Config` JSON or regex, a store that does not implement a store interface) throw an
@@ -139,8 +149,11 @@ The migration also grants the section `Webwonders.Admin` to the `admin` user gro
 only the table is created when missing). Umbraco 17 has no server-side section registry: a user
 group's allowed sections are plain aliases, so the section itself only exists in the client manifest.
 
-Caching: the in-memory cache holds the deserialised objects. It is cleared through an Umbraco
-distributed cache refresher (`AdminSettingsCacheRefresher`), so load-balanced servers stay in sync.
+Caching: the in-memory cache (`AdminSettingsCache`) holds the normalised JSON per alias, not objects.
+On a cache miss the service loads the stored JSON, deserialises it once (logging values that cannot be
+read and keeping their defaults), and caches the re-serialised result; each read then deserialises that
+JSON into a new instance (copy-on-read, see above). It is cleared through an Umbraco distributed cache
+refresher (`AdminSettingsCacheRefresher`), so load-balanced servers stay in sync.
 
 ## Management API (backoffice, authenticated)
 
@@ -233,3 +246,14 @@ These are client-side details; they do not change the server contract above.
   `validationMessage`. Such messages, and the ones from a 400 response, clear when the value changes and are
   removed at the start of every save.
 - Opening a settings page by URL (deep link or reload) expands its package folder in the tree.
+
+## Tests and CI
+
+- `tests/Webwonders.Baseline.Admin.Tests` (xunit): schema building, startup errors, value conversion,
+  validation, the serializer, store resolution and the copy-on-read guarantee. No database and no running
+  Umbraco: the tests build an `AdminSettingsRegistry` and an `AdminSettingsService` around in-memory stores,
+  using the service's internal constructor that takes the "refresh other servers" action instead of
+  Umbraco's `DistributedCache` (`InternalsVisibleTo` in the main csproj).
+- `.github/workflows/build.yml` (push and pull requests to `main` and `release/**`): builds the client
+  bundle, fails when the committed bundle in `src/wwwroot` differs from a fresh build (the Vite output,
+  content-hashed file names included, is deterministic), then `dotnet build` and `dotnet test` in Release.

@@ -7,12 +7,15 @@ ends up stored as content.
 
 ## Install
 
+Requires Umbraco 17 (.NET 10).
+
 ```
 dotnet add package Webwonders.Baseline.Admin
 ```
 
 On startup the package migration creates the `wwAdminSettings` table and gives the `admin` user group
-access to the **Admin** section. Give other user groups access under *Users > User groups > Sections*.
+access to the **Admin** section. Give other user groups access in the **Users** section under
+*User groups* > (group) > *Sections*.
 
 ## Register a settings page
 
@@ -61,12 +64,14 @@ public class MySettingsComposer : IComposer
     public void Compose(IUmbracoBuilder builder)
     {
         builder.AddAdminSettings<SeoGeneralSettings>();
-        // or register every [AdminSettings] class in an assembly:
-        builder.AddAdminSettingsFromAssembly(typeof(MySettingsComposer).Assembly);
+
+        // or register every [AdminSettings] class in an assembly instead:
+        // builder.AddAdminSettingsFromAssembly(typeof(MySettingsComposer).Assembly);
     }
 }
 ```
 
+The page now shows up in the **Admin** section under *SEO Toolkit > General*.
 The property initialisers are the defaults until someone saves the page. Properties that are missing
 from the stored values keep their defaults, so adding a property is a safe change.
 Aliases must be unique: a duplicate alias, an unsupported property type or invalid `Config` JSON throws
@@ -88,17 +93,20 @@ and bound to the property when its type allows it).
 |---|---|---|
 | `string` | TextBox (default), `TextArea`, `ColorPicker` | Text box, Textarea, Eye dropper |
 | `bool` | Toggle | Toggle |
-| `int`, `long` (and other integer types) | Integer | Integer |
+| `int`, `long` (and other integer types) | Integer (default), `Decimal` | Integer, Decimal |
 | `decimal`, `double`, `float` | Decimal | Decimal |
 | any `enum` | Dropdown | Dropdown (the enum names) |
 | `DateTime`, `DateTimeOffset` | DateTime | Date picker (with time) |
-| `List<string>`, `string[]` | MultipleTextString | Repeatable text strings |
+| `List<string>`, `string[]`, `IEnumerable<string>`, `IReadOnlyList<string>`, ... | MultipleTextString | Repeatable text strings |
 | `Guid` / `Guid?` + `Editor = AdminEditor.ContentPicker` | ContentPicker | Document picker (stores the document key) |
 | `Guid` / `Guid?` + `Editor = AdminEditor.MediaPicker` | MediaPicker | Media picker (stores the media key) |
 
 Nullable versions (`int?`, `DateTime?`, ...) are supported too.
 
 ## Read the settings
+
+Inject `IAdminSettings<T>` wherever dependency injection is available (controllers, view components,
+views with `@inject`, your own services):
 
 ```csharp
 using Webwonders.Baseline.Admin.Services;
@@ -113,37 +121,68 @@ public class MyService
 }
 ```
 
-`IAdminSettings<T>.Value` always returns the current settings and is safe to use in singletons.
-You can also inject `IAdminSettingsService`:
+`IAdminSettings<T>.Value` always returns the current settings and is safe to use in singletons
+(register your own classes as usual, e.g. `builder.Services.AddSingleton<MyService>()` in the composer).
+To read and write settings from code, inject `IAdminSettingsService` (same namespace):
 
 ```csharp
-var settings = adminSettingsService.Get<SeoGeneralSettings>();   // or await GetAsync<SeoGeneralSettings>()
-await adminSettingsService.SaveAsync(updated, userKey);            // validates, then saves
-adminSettingsService.Invalidate<SeoGeneralSettings>();             // clear the cache on all servers
+var settings = adminSettingsService.Get<SeoGeneralSettings>();  // or await GetAsync<SeoGeneralSettings>()
+settings.SiteName = "My site";                                   // change the copy you got back...
+await adminSettingsService.SaveAsync(settings);                  // ...then save it: validates, then saves (optional: userKey)
+
+adminSettingsService.Invalidate<SeoGeneralSettings>();           // only needed when a custom store's data changed elsewhere
 ```
 
+`SaveAsync` stores the whole object and throws `AdminSettingsValidationException` (with the errors per
+property) when a `Mandatory` or `ValidationRegex` rule fails.
+
 Values are cached in memory; saving clears the cache on every server through a distributed cache
-refresher, so load-balanced setups stay in sync. The returned objects are shared: treat them as
-read-only and save a new or copied instance to change settings.
+refresher, so load-balanced setups stay in sync.
+
+Every read (`.Value`, `Get`, `GetAsync`) returns a **fresh copy**. Changing it affects nobody else and
+is not stored until you call `SaveAsync`. A read costs a few microseconds, so read once per operation
+(e.g. `var s = _settings.Value;`) rather than inside a loop.
 
 ## Custom storage
 
 By default values are stored as JSON in the `wwAdminSettings` table. A settings page can use its own
-store instead (your own table, a file, an external API...). Implement `IAdminSettingsStore<T>`:
+store instead (your own table, a file, an external API...). Implement `IAdminSettingsStore<T>`; this
+example keeps the values in a JSON file:
 
 ```csharp
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Webwonders.Baseline.Admin.Attributes;
 using Webwonders.Baseline.Admin.Stores;
+
+[AdminSettings("newsletter.settings", "Newsletter", Package = "Newsletter")]
+public class NewsletterSettings
+{
+    [AdminSetting(Label = "Sender address", Mandatory = true)]
+    public string SenderAddress { get; set; } = "";
+}
 
 public class NewsletterSettingsStore : IAdminSettingsStore<NewsletterSettings>
 {
-    public Task<NewsletterSettings?> LoadAsync(CancellationToken cancellationToken)
+    private readonly string _path;
+
+    public NewsletterSettingsStore(IWebHostEnvironment env) =>
+        _path = Path.Combine(env.ContentRootPath, "App_Data", "newsletter-settings.json");
+
+    public async Task<NewsletterSettings?> LoadAsync(CancellationToken cancellationToken)
     {
         // return null when nothing is stored yet: the class defaults apply
+        if (!File.Exists(_path)) return null;
+        await using var stream = File.OpenRead(_path);
+        return await JsonSerializer.DeserializeAsync<NewsletterSettings>(stream, cancellationToken: cancellationToken);
     }
 
-    public Task SaveAsync(NewsletterSettings value, Guid? userKey, CancellationToken cancellationToken)
+    public async Task SaveAsync(NewsletterSettings value, Guid? userKey, CancellationToken cancellationToken)
     {
         // throw to fail the save: the message is shown in the backoffice
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        await using var stream = File.Create(_path);
+        await JsonSerializer.SerializeAsync(stream, value, cancellationToken: cancellationToken);
     }
 }
 ```
@@ -152,7 +191,7 @@ and opt in per class, in the composer or on the attribute:
 
 ```csharp
 builder.AddAdminSettings<NewsletterSettings>(o => o.UseStore<NewsletterSettingsStore>());
-// or: [AdminSettings("newsletter.settings", "Newsletter", Store = typeof(NewsletterSettingsStore))]
+// or: [AdminSettings("newsletter.settings", "Newsletter", Package = "Newsletter", Store = typeof(NewsletterSettingsStore))]
 ```
 
 Stores are resolved from dependency injection in a new scope per call (they are registered as scoped
@@ -187,8 +226,8 @@ cd ../../testsite && dotnet run
 ```
 
 In Development the site installs unattended with `admin@example.com` / `adminpassword123!`
-(http://localhost:36365/umbraco). The sample settings in `testsite/SampleSettings/` cover every editor
-type across two packages ("SEO Toolkit" with two pages in the database, "Newsletter" with a custom
+at https://localhost:44363/umbraco (use HTTPS: the backoffice login does not work over plain HTTP).
+The sample settings in `testsite/SampleSettings/` cover every editor type across two packages ("SEO Toolkit" with two pages in the database, "Newsletter" with a custom
 JSON file store in `testsite/App_Data/`). `/admin-settings-demo` renders the current values.
 Swagger: `/umbraco/swagger/?urls.primaryName=Webwonders%20Admin%20API`
 (JSON at `/umbraco/swagger/webwonders-admin/swagger.json`).

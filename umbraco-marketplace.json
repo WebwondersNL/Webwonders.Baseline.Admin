@@ -1,0 +1,23 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "AuthorDetails": {
+    "Name": "Webwonders",
+    "Description": "Webwonders is a digital agency and Umbraco Platinum Partner based in Eindhoven, the Netherlands.",
+    "Url": "https://www.webwonders.nl/",
+    "ImageUrl": "https://www.webwonders.nl/Images/logo/Webwonders icon.png",
+    "SyncContributorsFromRepository": true
+  },
+  "Category": "Developer Tools",
+  "AlternateCategory": "Editor Tools",
+  "Description": "An extensible Admin section for the Umbraco backoffice. Packages and sites register their settings as plain C# classes tagged with attributes; the Admin section shows them in a tree, edits them with standard Umbraco property editors and stores them in their own table (or a custom store) instead of in content. Values are read back through IAdminSettings<T> and IAdminSettingsService, cached, and kept in sync across load-balanced servers.",
+  "IssueTrackerUrl": "https://github.com/WebwondersNL/Webwonders.Baseline.Admin/issues",
+  "DocumentationUrl": "https://github.com/WebwondersNL/Webwonders.Baseline.Admin#readme",
+  "LicenseTypes": [ "Free" ],
+  "PackageType": "Package",
+  "PackagesByAuthor": [],
+  "RelatedPackages": [],
+  "Screenshots": [],
+  "Tags": [ "Umbraco Cloud", "Umbraco", "Backoffice", "Section", "Settings", "Configuration", "Developer" ],
+  "Title": "Webwonders Admin Settings Section",
+  "VersionDependencyMode": "SemVer"
+}

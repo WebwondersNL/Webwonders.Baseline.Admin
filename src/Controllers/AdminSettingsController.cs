@@ -69,10 +69,9 @@ public sealed class AdminSettingsController : ManagementApiControllerBase
         if (!_registry.TryGet(alias, out var descriptor))
             return NotFound();
 
-        // Start from a copy of the current values, so properties missing from the request keep their value
-        // and the cached instance is never modified.
-        var current = await _settingsService.GetAsync(descriptor.Alias, cancellationToken);
-        var updated = AdminSettingsSerializer.Clone(descriptor, current);
+        // Start from the current values (GetAsync returns a fresh copy), so properties missing from the
+        // request keep their value.
+        var updated = await _settingsService.GetAsync(descriptor.Alias, cancellationToken);
 
         var errors = AdminSettingsEditorMapper.ApplyEditorValues(descriptor, updated, request?.Values ?? new Dictionary<string, System.Text.Json.Nodes.JsonNode?>());
         if (errors.Count > 0)

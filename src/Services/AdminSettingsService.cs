@@ -11,7 +11,7 @@ internal sealed class AdminSettingsService : IAdminSettingsService
 {
     private readonly IAdminSettingsRegistry _registry;
     private readonly AdminSettingsCache _cache;
-    private readonly DistributedCache _distributedCache;
+    private readonly Action<string> _refreshServers;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<AdminSettingsService> _logger;
 
@@ -21,10 +21,31 @@ internal sealed class AdminSettingsService : IAdminSettingsService
         DistributedCache distributedCache,
         IServiceScopeFactory scopeFactory,
         ILogger<AdminSettingsService> logger)
+        : this(
+            registry,
+            cache,
+            alias => distributedCache.RefreshByPayload(
+                AdminSettingsCacheRefresher.UniqueId,
+                new[] { new AdminSettingsCacheRefresher.JsonPayload(alias) }),
+            scopeFactory,
+            logger)
+    {
+    }
+
+    /// <summary>
+    /// Test seam: <paramref name="refreshServers"/> replaces the distributed cache refresh, which needs a
+    /// running Umbraco. Internal, so DI (public constructors only) never picks it.
+    /// </summary>
+    internal AdminSettingsService(
+        IAdminSettingsRegistry registry,
+        AdminSettingsCache cache,
+        Action<string> refreshServers,
+        IServiceScopeFactory scopeFactory,
+        ILogger<AdminSettingsService> logger)
     {
         _registry = registry;
         _cache = cache;
-        _distributedCache = distributedCache;
+        _refreshServers = refreshServers;
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
@@ -42,7 +63,9 @@ internal sealed class AdminSettingsService : IAdminSettingsService
     public Task SaveAsync<T>(T value, Guid? userKey = null, CancellationToken cancellationToken = default) where T : class
     {
         ArgumentNullException.ThrowIfNull(value);
-        return SaveAsync(GetDescriptor(value.GetType()), value, userKey, cancellationToken);
+        // typeof(T), so an instance of a subclass of a registered class saves as that class.
+        var type = typeof(T) == typeof(object) ? value.GetType() : typeof(T);
+        return SaveAsync(GetDescriptor(type), value, userKey, cancellationToken);
     }
 
     public Task SaveAsync(string alias, object value, Guid? userKey = null, CancellationToken cancellationToken = default)
@@ -55,9 +78,7 @@ internal sealed class AdminSettingsService : IAdminSettingsService
     {
         var descriptor = GetDescriptor(alias);
         _cache.Clear(descriptor.Alias);
-        _distributedCache.RefreshByPayload(
-            AdminSettingsCacheRefresher.UniqueId,
-            new[] { new AdminSettingsCacheRefresher.JsonPayload(descriptor.Alias) });
+        _refreshServers(descriptor.Alias);
     }
 
     public void Invalidate<T>() where T : class => Invalidate(GetDescriptor(typeof(T)).Alias);
@@ -76,10 +97,14 @@ internal sealed class AdminSettingsService : IAdminSettingsService
         return errors;
     }
 
+    // Copy-on-read: the cache holds the normalised JSON and every read deserialises a new instance.
+    // No caller ever gets an object that the cache or another caller also holds, so mutating a
+    // returned object cannot leak into later reads.
+
     internal object Get(AdminSettingsDescriptor descriptor)
     {
         if (_cache.TryGet(descriptor.Alias, out var cached) && cached is not null)
-            return cached;
+            return AdminSettingsSerializer.Deserialize(descriptor, cached);
 
         // Sync-over-async: the default store completes synchronously; custom stores should not
         // depend on a synchronization context (there is none in ASP.NET Core).
@@ -89,12 +114,15 @@ internal sealed class AdminSettingsService : IAdminSettingsService
     internal async Task<object> GetAsync(AdminSettingsDescriptor descriptor, CancellationToken cancellationToken)
     {
         if (_cache.TryGet(descriptor.Alias, out var cached) && cached is not null)
-            return cached;
+            return AdminSettingsSerializer.Deserialize(descriptor, cached);
 
         var generation = _cache.Generation;
-        var json = await WithStoreAsync(descriptor, store => store.LoadAsync(descriptor, cancellationToken));
-        var value = AdminSettingsSerializer.Deserialize(descriptor, json, _logger);
-        _cache.Set(descriptor.Alias, value, generation);
+        var stored = await WithStoreAsync(descriptor, store => store.LoadAsync(descriptor, cancellationToken));
+
+        // Read the stored JSON once (logging values that cannot be read), then cache the normalised JSON of
+        // the result, so later reads only deserialise clean JSON. The instance returned here is not cached.
+        var value = AdminSettingsSerializer.Deserialize(descriptor, stored, _logger);
+        _cache.Set(descriptor.Alias, AdminSettingsSerializer.Serialize(descriptor, value), generation);
         return value;
     }
 

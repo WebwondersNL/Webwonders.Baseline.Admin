@@ -11,11 +11,7 @@
     <PackageId>Webwonders.Baseline.Admin</PackageId>
     <Product>Webwonders.Baseline.Admin</Product>
     <Title>Webwonders.Baseline.Admin</Title>
-    <Description>
-    An extensible "Admin" section for Umbraco.
-    Any package can register its own settings tree by tagging a plain C# class with attributes;
-    the Admin section renders it with standard Umbraco property editors and stores the values outside of content.
-    </Description>
+    <Description>An extensible "Admin" section for Umbraco. Any package can register its own settings pages by tagging a plain C# class with attributes; the Admin section renders them with standard Umbraco property editors and stores the values outside of content.</Description>
     <Authors>Webwonders</Authors>
     <Company>Webwonders</Company>
     <ProjectUrl>https://github.com/WebwondersNL/Webwonders.Baseline.Admin</ProjectUrl>
@@ -39,6 +35,10 @@
     <Content Remove="Client\**" />
     <None Remove="Client\**" />
     <Compile Remove="Client\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Webwonders.Baseline.Admin.Tests" />
   </ItemGroup>
 
   <ItemGroup>

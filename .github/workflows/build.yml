@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/Client/package-lock.json
+
+      - name: Build client bundle
+        working-directory: src/Client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check the committed client bundle is up to date
+        shell: bash
+        run: |
+          changes=$(git status --porcelain src/wwwroot)
+          if [ -n "$changes" ]; then
+            echo "::error::The committed client bundle in src/wwwroot is stale. Run 'npm ci && npm run build' in src/Client and commit the result."
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Test
+        run: dotnet test -c Release --no-build

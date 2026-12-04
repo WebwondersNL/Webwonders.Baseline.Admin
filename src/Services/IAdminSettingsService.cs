@@ -5,15 +5,23 @@ namespace Webwonders.Baseline.Admin.Services;
 /// is cleared on every server when settings are saved or invalidated.
 /// </summary>
 /// <remarks>
-/// The returned objects are shared cached instances: treat them as read-only. To change settings,
-/// create or copy an instance and pass it to <see cref="SaveAsync{T}"/>.
+/// <para>
+/// Every <c>Get</c>/<c>GetAsync</c> call returns a new deep copy of the cached settings, never a shared
+/// instance. Changes to a returned object are not saved and not shared with other callers; to store them,
+/// pass the object to <see cref="SaveAsync{T}"/> (e.g. <c>var s = service.Get&lt;T&gt;(); s.X = 1; await service.SaveAsync(s);</c>).
+/// </para>
+/// <para>
+/// Each read deserialises the cached JSON (microseconds, plus allocations): read once per operation,
+/// not in a tight loop. Only <c>[AdminSetting]</c> properties are copied; properties without the
+/// attribute have their class defaults on every read.
+/// </para>
 /// </remarks>
 public interface IAdminSettingsService
 {
-    /// <summary>The current settings (the class defaults when nothing has been stored).</summary>
+    /// <summary>A new copy of the current settings (the class defaults when nothing has been stored).</summary>
     T Get<T>() where T : class;
 
-    /// <summary>The current settings of the page with this alias.</summary>
+    /// <summary>A new copy of the current settings of the page with this alias.</summary>
     object Get(string alias);
 
     /// <inheritdoc cref="Get{T}"/>
