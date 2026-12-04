@@ -1,6 +1,6 @@
 import { html as i, repeat as n, css as o } from "@umbraco-cms/backoffice/external/lit";
 import { UMB_WORKSPACE_EDIT_PATH_PATTERN as r } from "@umbraco-cms/backoffice/workspace";
-import { b as s, f as a } from "./manifest-BK0kipJx.js";
+import { b as s, f as a } from "./manifest-C10oNIDu.js";
 function u(e) {
   return r.generateAbsolute({
     sectionName: a,
@@ -37,4 +37,3 @@ export {
   T as p,
   f as r
 };
-//# sourceMappingURL=page-list-JV0UstYL.js.map

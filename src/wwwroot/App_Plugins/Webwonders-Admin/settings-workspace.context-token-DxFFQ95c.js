@@ -1,6 +1,6 @@
 import { UmbContextToken as e } from "@umbraco-cms/backoffice/context-api";
 import { UmbDataPathPropertyValueQuery as o } from "@umbraco-cms/backoffice/validation";
-import { b as a } from "./manifest-BK0kipJx.js";
+import { b as a } from "./manifest-C10oNIDu.js";
 const n = new e(
   "UmbWorkspaceContext",
   void 0,
@@ -13,4 +13,3 @@ export {
   n as W,
   _ as w
 };
-//# sourceMappingURL=settings-workspace.context-token-CDDYYC8L.js.map

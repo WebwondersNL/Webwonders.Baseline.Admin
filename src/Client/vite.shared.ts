@@ -1,8 +1,8 @@
-// vite.shared.ts
+﻿// vite.shared.ts
 import type { UserConfig } from "vite";
 
 export const sharedBuildConfig: UserConfig["build"] = {
-    sourcemap: true,
+    sourcemap: false,
     emptyOutDir: true,
     rollupOptions: {
         external: [/^@umbraco/],

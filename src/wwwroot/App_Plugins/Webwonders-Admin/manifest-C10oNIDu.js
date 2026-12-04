@@ -16,7 +16,7 @@ const i = "Webwonders.Admin", d = "admin", e = "Webwonders.Admin.Menu", r = "Web
     type: "dashboard",
     alias: S,
     name: "Webwonders Admin Dashboard",
-    element: () => import("./admin-dashboard.element-DkjLbnhR.js"),
+    element: () => import("./admin-dashboard.element-TBMOGWdd.js"),
     weight: 100,
     meta: {
       label: "Admin",
@@ -59,7 +59,7 @@ const i = "Webwonders.Admin", d = "admin", e = "Webwonders.Admin.Menu", r = "Web
     type: "repository",
     alias: t,
     name: "Webwonders Admin Tree Repository",
-    api: () => import("./admin-tree.repository-Cg7DNntW.js")
+    api: () => import("./admin-tree.repository-9ecpySiD.js")
   },
   {
     type: "tree",
@@ -83,7 +83,7 @@ const i = "Webwonders.Admin", d = "admin", e = "Webwonders.Admin.Menu", r = "Web
     kind: "routable",
     alias: n,
     name: "Webwonders Admin Settings Workspace",
-    api: () => import("./settings-workspace.context-BXiXpI5M.js"),
+    api: () => import("./settings-workspace.context-D-5jFVYF.js"),
     meta: {
       entityType: o
     }
@@ -92,7 +92,7 @@ const i = "Webwonders.Admin", d = "admin", e = "Webwonders.Admin.Menu", r = "Web
     type: "workspaceView",
     alias: p,
     name: "Webwonders Admin Settings Workspace View",
-    element: () => import("./settings-workspace-view.element-BhLj-krc.js"),
+    element: () => import("./settings-workspace-view.element-CSb_6mdT.js"),
     weight: 100,
     meta: {
       label: "Settings",
@@ -121,7 +121,7 @@ const i = "Webwonders.Admin", d = "admin", e = "Webwonders.Admin.Menu", r = "Web
     kind: "routable",
     alias: b,
     name: "Webwonders Admin Package Workspace",
-    api: () => import("./package-workspace.context-ybp9jruQ.js"),
+    api: () => import("./package-workspace.context-DT0FTDbP.js"),
     meta: {
       entityType: s
     }
@@ -138,4 +138,3 @@ export {
   l as g,
   T as m
 };
-//# sourceMappingURL=manifest-BK0kipJx.js.map

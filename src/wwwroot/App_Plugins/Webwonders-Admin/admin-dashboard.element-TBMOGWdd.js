@@ -1,8 +1,8 @@
 import { nothing as h, html as r, repeat as m, css as _, state as p, customElement as v } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement as b } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles as f } from "@umbraco-cms/backoffice/style";
-import { r as y, p as x } from "./page-list-JV0UstYL.js";
-import { l as w } from "./admin-tree.data-source-Cg7z5jZr.js";
+import { r as y, p as x } from "./page-list-Dbsr0ToI.js";
+import { l as w } from "./admin-tree.data-source-NC8M90IN.js";
 var k = Object.defineProperty, A = Object.getOwnPropertyDescriptor, u = (e) => {
   throw TypeError(e);
 }, n = (e, t, a, o) => {
@@ -102,4 +102,3 @@ export {
   s as WwAdminDashboardElement,
   z as default
 };
-//# sourceMappingURL=admin-dashboard.element-DkjLbnhR.js.map

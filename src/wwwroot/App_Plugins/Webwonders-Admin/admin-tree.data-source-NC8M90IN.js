@@ -1,6 +1,6 @@
 import { UmbControllerBase as w } from "@umbraco-cms/backoffice/class-api";
 import { UMB_AUTH_CONTEXT as _ } from "@umbraco-cms/backoffice/auth";
-import { g as k, c as m, b as A, W as E } from "./manifest-BK0kipJx.js";
+import { g as k, c as m, b as A, W as E } from "./manifest-C10oNIDu.js";
 class l extends Error {
   constructor(e, n, r) {
     super(e), this.status = n, this.errors = r, this.name = "AdminApiError";
@@ -137,4 +137,3 @@ export {
   f as l,
   T as t
 };
-//# sourceMappingURL=admin-tree.data-source-Cg7z5jZr.js.map

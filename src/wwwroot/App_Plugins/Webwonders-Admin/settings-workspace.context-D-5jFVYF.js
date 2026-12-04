@@ -5,12 +5,12 @@ import { UmbStringState as m, UmbObjectState as g, UmbBooleanState as y } from "
 import { linkEntityExpansionEntries as w } from "@umbraco-cms/backoffice/utils";
 import { UmbValidationContext as E } from "@umbraco-cms/backoffice/validation";
 import { UmbSubmittableWorkspaceContextBase as T } from "@umbraco-cms/backoffice/workspace";
-import { a as v, l as S, t as A, c as N } from "./admin-tree.data-source-Cg7z5jZr.js";
-import { a as O, b as u, W as k, c as C, d as V } from "./manifest-BK0kipJx.js";
+import { a as v, l as S, t as A, c as N } from "./admin-tree.data-source-NC8M90IN.js";
+import { a as O, b as u, W as k, c as C, d as V } from "./manifest-C10oNIDu.js";
 import { nothing as p, html as h, css as x, state as d, customElement as I } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement as W } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles as M } from "@umbraco-cms/backoffice/style";
-import { W as P, w as f } from "./settings-workspace.context-token-CDDYYC8L.js";
+import { W as P, w as f } from "./settings-workspace.context-token-DxFFQ95c.js";
 var U = Object.defineProperty, q = Object.getOwnPropertyDescriptor, l = (o, e, t, s) => {
   for (var i = s > 1 ? void 0 : s ? q(e, t) : e, a = o.length - 1, r; a >= 0; a--)
     (r = o[a]) && (i = (s ? r(e, t, i) : r(i)) || i);
@@ -250,4 +250,3 @@ export {
   J as WwAdminSettingsWorkspaceContext,
   J as api
 };
-//# sourceMappingURL=settings-workspace.context-BXiXpI5M.js.map

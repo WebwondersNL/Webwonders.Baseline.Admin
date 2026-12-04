@@ -1,7 +1,7 @@
 import { html as i, nothing as v, repeat as f, css as y, state as u, customElement as $ } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement as x } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles as W } from "@umbraco-cms/backoffice/style";
-import { W as S, w as A } from "./settings-workspace.context-token-CDDYYC8L.js";
+import { W as S, w as A } from "./settings-workspace.context-token-DxFFQ95c.js";
 var C = Object.defineProperty, P = Object.getOwnPropertyDescriptor, m = (e) => {
   throw TypeError(e);
 }, n = (e, a, r, t) => {
@@ -126,4 +126,3 @@ export {
   s as WwAdminSettingsWorkspaceViewElement,
   D as default
 };
-//# sourceMappingURL=settings-workspace-view.element-BhLj-krc.js.map

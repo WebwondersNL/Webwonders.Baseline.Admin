@@ -2,12 +2,12 @@ import { UmbContextBase as c } from "@umbraco-cms/backoffice/class-api";
 import { UmbEntityContext as g } from "@umbraco-cms/backoffice/entity";
 import { UmbStringState as l, UmbObjectState as _, UmbBooleanState as b } from "@umbraco-cms/backoffice/observable-api";
 import { UMB_WORKSPACE_CONTEXT as f, UmbWorkspaceRouteManager as y } from "@umbraco-cms/backoffice/workspace";
-import { l as k, t as v } from "./admin-tree.data-source-Cg7z5jZr.js";
-import { c as d, e as w } from "./manifest-BK0kipJx.js";
+import { l as k, t as v } from "./admin-tree.data-source-NC8M90IN.js";
+import { c as d, e as w } from "./manifest-C10oNIDu.js";
 import { nothing as m, html as h, css as A, state as u, customElement as E } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement as C } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles as P } from "@umbraco-cms/backoffice/style";
-import { r as T, p as U } from "./page-list-JV0UstYL.js";
+import { r as T, p as U } from "./page-list-Dbsr0ToI.js";
 import { UmbContextToken as W } from "@umbraco-cms/backoffice/context-api";
 const O = new W(
   "UmbWorkspaceContext",
@@ -107,4 +107,3 @@ export {
   B as WwAdminPackageWorkspaceContext,
   B as api
 };
-//# sourceMappingURL=package-workspace.context-ybp9jruQ.js.map

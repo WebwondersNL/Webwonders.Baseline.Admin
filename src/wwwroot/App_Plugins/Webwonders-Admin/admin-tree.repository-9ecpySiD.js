@@ -1,6 +1,6 @@
 import { UmbTreeRepositoryBase as t } from "@umbraco-cms/backoffice/tree";
-import { W as o } from "./manifest-BK0kipJx.js";
-import { W as r } from "./admin-tree.data-source-Cg7z5jZr.js";
+import { W as o } from "./manifest-C10oNIDu.js";
+import { W as r } from "./admin-tree.data-source-NC8M90IN.js";
 class p extends t {
   constructor(e) {
     super(e, r);
@@ -21,4 +21,3 @@ export {
   p as WwAdminTreeRepository,
   p as api
 };
-//# sourceMappingURL=admin-tree.repository-Cg7DNntW.js.map
