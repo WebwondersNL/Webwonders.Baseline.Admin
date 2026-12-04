@@ -44,5 +44,7 @@
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="webwonders.png" Pack="true" PackagePath="" />
+    <!-- Agent skill (SKILL.md), shipped with the package so it always matches the installed version -->
+    <None Include="..\skills\**\*" Pack="true" PackagePath="skills\" Visible="false" />
   </ItemGroup>
 </Project>

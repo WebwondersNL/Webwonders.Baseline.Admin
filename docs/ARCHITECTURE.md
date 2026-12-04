@@ -254,6 +254,10 @@ These are client-side details; they do not change the server contract above.
   Umbraco: the tests build an `AdminSettingsRegistry` and an `AdminSettingsService` around in-memory stores,
   using the service's internal constructor that takes the "refresh other servers" action instead of
   Umbraco's `DistributedCache` (`InternalsVisibleTo` in the main csproj).
+- `SkillSamplesTests` compiles every ```` ```csharp ```` block of `skills/webwonders-baseline-admin/SKILL.md`
+  (with Roslyn, against the package and its Umbraco dependencies), so the agent skill cannot drift from the
+  public API. Every block in the skill must therefore be a complete file. The skill is packed into the
+  nupkg under `skills/`.
 - `.github/workflows/build.yml` (push and pull requests to `main` and `release/**`): builds the client
   bundle, fails when the committed bundle in `src/wwwroot` differs from a fresh build (the Vite output,
   content-hashed file names included, is deterministic), then `dotnet build` and `dotnet test` in Release.

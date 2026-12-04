@@ -1,4 +1,4 @@
-# Webwonders.Baseline.Admin
+﻿# Webwonders.Baseline.Admin
 
 An extensible **Admin** section for Umbraco 17. Any package (or your own site) registers a plain C#
 settings class tagged with attributes. The Admin section shows it in a tree, renders it with standard
@@ -202,6 +202,14 @@ Admin section, call `IAdminSettingsService.Invalidate<T>()` afterwards.
 There is also a JSON based `IAdminSettingsStore` (it receives the settings descriptor and the stored
 JSON). Register your own implementation as `IAdminSettingsStore` to replace the default database store
 for every page that has no store of its own.
+
+## AI agent skill
+
+The package ships an [Agent Skill](https://github.com/WebwondersNL/Webwonders.Baseline.Admin/tree/main/skills/webwonders-baseline-admin)
+(`SKILL.md`) that teaches coding agents such as Claude Code or OpenAI Codex how to add, read, save and
+custom-store settings with this package. Copy the `webwonders-baseline-admin` folder into your agent's
+skills folder (for Claude Code: `.claude/skills/` in your repo, or `~/.claude/skills/`). The same file is
+also inside the NuGet package (`skills/webwonders-baseline-admin/SKILL.md`), matching the installed version.
 
 ## API
 
