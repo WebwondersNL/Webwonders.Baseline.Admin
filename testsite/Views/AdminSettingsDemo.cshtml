@@ -1,0 +1,51 @@
+@model Webwonders.Admin.TestSite.SampleSettings.AdminSettingsDemoModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@Model.SeoGeneral.SiteName - Admin settings demo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 50rem; }
+        th { text-align: left; padding-right: 1rem; vertical-align: top; }
+        pre { margin: 0; }
+    </style>
+</head>
+<body>
+    <h1>Admin settings demo</h1>
+
+    <h2>SEO Toolkit / General (IAdminSettings&lt;SeoGeneralSettings&gt;)</h2>
+    <table>
+        <tr><th>Site name</th><td>@Model.SeoGeneral.SiteName</td></tr>
+        <tr><th>Title separator</th><td>"@Model.SeoGeneral.TitleSeparator"</td></tr>
+        <tr><th>Enabled</th><td>@Model.SeoGeneral.Enabled</td></tr>
+        <tr><th>Mode</th><td>@Model.SeoGeneral.Mode</td></tr>
+        <tr><th>Max items</th><td>@Model.SeoGeneral.MaxItems</td></tr>
+        <tr><th>Blocked paths</th><td>@string.Join(", ", Model.SeoGeneral.BlockedPaths)</td></tr>
+        <tr><th>Robots.txt</th><td><pre>@Model.SeoGeneral.Robots</pre></td></tr>
+    </table>
+
+    <h2>SEO Toolkit / Social sharing</h2>
+    <table>
+        <tr><th>Default share image</th><td>@Model.SeoSocial.DefaultShareImage</td></tr>
+        <tr><th>Home page</th><td>@Model.SeoSocial.HomePage</td></tr>
+        <tr><th>Brand colour</th><td><span style="background:@Model.SeoSocial.BrandColor">&nbsp;&nbsp;&nbsp;&nbsp;</span> @Model.SeoSocial.BrandColor</td></tr>
+        <tr><th>Hashtags</th><td>@string.Join(" ", Model.SeoSocial.Hashtags)</td></tr>
+        <tr><th>Image quality</th><td>@Model.SeoSocial.ImageQuality</td></tr>
+        <tr><th>Max image size</th><td>@Model.SeoSocial.MaxImageSize</td></tr>
+        <tr><th>Campaign starts</th><td>@Model.SeoSocial.CampaignStart</td></tr>
+    </table>
+
+    <h2>Newsletter (custom JSON file store)</h2>
+    <table>
+        <tr><th>Sender</th><td>@Model.Newsletter.SenderName &lt;@Model.Newsletter.SenderEmail&gt;</td></tr>
+        <tr><th>Double opt-in</th><td>@Model.Newsletter.DoubleOptIn</td></tr>
+        <tr><th>Frequency</th><td>@Model.Newsletter.Frequency</td></tr>
+        <tr><th>Next send</th><td>@Model.Newsletter.NextSend</td></tr>
+        <tr><th>Thank-you page</th><td>@Model.Newsletter.ThankYouPage</td></tr>
+        <tr><th>Unsubscribe alert</th><td>@Model.Newsletter.UnsubscribeAlert %</td></tr>
+    </table>
+</body>
+</html>

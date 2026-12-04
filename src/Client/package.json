@@ -1,0 +1,14 @@
+{
+  "name": "webwonders-umbraco-admin",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "build": "tsc && vite build --config src/admin/vite.admin.config.js"
+  },
+  "devDependencies": {
+    "@umbraco-cms/backoffice": "^17.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
+  }
+}

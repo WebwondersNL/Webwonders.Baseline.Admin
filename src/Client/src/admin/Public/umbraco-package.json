@@ -1,0 +1,13 @@
+{
+  "$schema": "../../umbraco-package-schema.json",
+  "name": "Webwonders.Baseline.Admin",
+  "version": "0.1.0",
+  "extensions": [
+    {
+      "name": "Webwonders.Admin.Bundle",
+      "alias": "Webwonders.Admin.Bundle",
+      "type": "bundle",
+      "js": "/App_Plugins/Webwonders-Admin/webwonders-admin.js"
+    }
+  ]
+}

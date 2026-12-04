@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Webwonders.Baseline.Admin</PackageId>
+    <Product>Webwonders.Baseline.Admin</Product>
+    <Title>Webwonders.Baseline.Admin</Title>
+    <Description>
+    An extensible "Admin" section for Umbraco.
+    Any package can register its own settings tree by tagging a plain C# class with attributes;
+    the Admin section renders it with standard Umbraco property editors and stores the values outside of content.
+    </Description>
+    <Authors>Webwonders</Authors>
+    <Company>Webwonders</Company>
+    <ProjectUrl>https://github.com/WebwondersNL/Webwonders.Baseline.Admin</ProjectUrl>
+    <RepositoryUrl>https://github.com/WebwondersNL/Webwonders.Baseline.Admin</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>webwonders.png</PackageIcon>
+    <RepositoryType>git</RepositoryType>
+    <UmbracoPackageId>Webwonders.Baseline.Admin</UmbracoPackageId>
+    <PackageTags>umbraco-marketplace,Umbraco</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[17.0.0,18.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Common" Version="[17.0.0,18.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[17.0.0,18.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Dont include the client folder as part of packaging nuget build -->
+    <Content Remove="Client\**" />
+    <None Remove="Client\**" />
+    <Compile Remove="Client\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="webwonders.png" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
